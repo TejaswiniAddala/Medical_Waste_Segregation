@@ -1,0 +1,71 @@
+#include <Servo.h>
+
+const int irSensor = 2;
+const int metalSensor = 3;
+const int rainSensor = A3;
+
+Servo cottonServo;
+Servo syringeServo;
+
+int wetThreshold = 600;
+
+void setup() {
+
+  Serial.begin(9600);
+
+  pinMode(irSensor, INPUT);
+  pinMode(metalSensor, INPUT);
+
+  cottonServo.attach(9);
+  syringeServo.attach(10);
+
+  cottonServo.write(0);
+  syringeServo.write(0);
+}
+
+void loop() {
+
+  int irState = digitalRead(irSensor);
+  int metalState = digitalRead(metalSensor);
+  int rainValue = analogRead(rainSensor);
+
+  Serial.print("IR: ");
+  Serial.print(irState);
+  Serial.print("  Metal: ");
+  Serial.print(metalState);
+  Serial.print("  Rain: ");
+  Serial.println(rainValue);
+
+  //if (irState == LOW) {
+
+    // Wet cotton detection first
+    if (rainValue < wetThreshold) {
+
+      Serial.println("Wet Cotton Detected");
+
+      cottonServo.write(90);
+      delay(2000);
+      cottonServo.write(0);
+      delay(2000);
+    }
+    if (irState == LOW) {
+    // Syringe detection
+    if (metalState == LOW) {
+
+      Serial.println("Syringe Detected");
+
+      syringeServo.write(90);
+      delay(2000);
+      syringeServo.write(0);
+      delay(2000);
+    }
+
+    else {
+
+      Serial.println("Other Waste");
+
+    }
+  }
+
+  delay(500);
+}
